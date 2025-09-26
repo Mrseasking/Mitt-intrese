@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pong Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="pong" width="800" height="400"></canvas>
+    </div>
+
+    <div id="menuButtons">
+        <a href="index.html">
+            <button>Back to Main Menu</button>
+        </a>
+        <button onclick="togglePause()">Pause</button>
+        <button id="restartButton" onclick="restartGame()">Restart</button>
+    </div>
+
+    <div id="playerForm">
+        <label for="player1Name">Player 1 Name:</label>
+        <input type="text" id="player1Name" placeholder="Player 1" required>
+        <br>
+        <label for="player2Name">Player 2 Name:</label>
+        <input type="text" id="player2Name" placeholder="Player 2" required>
+        <br>
+        <button onclick="startGame()">Start Game</button>
+    </div>
+
+    <div id="clock"></div>
+
+    <div id="scoreboard">
+        <span id="player1Display">Player 1</span>: <span id="score1">0</span> |
+        <span id="player2Display">Player 2</span>: <span id="score2">0</span>
+    </div>
+
+    <script>
+        let animationFrameId = null;
+
+        // Initialize variables
+        const canvas = document.getElementById('pong');
+        const context = canvas.getContext('2d');
+        const paddleWidth = 12, paddleHeight = 100, playerSpeed = 10;
+        let gamePaused = false;
+        let gameState = {
+            player1: { score: 0, y: (canvas.height - paddleHeight) / 2, up: false, down: false },
+            player2: { score: 0, y: (canvas.height - paddleHeight) / 2, up: false, down: false },
+            ball: { x: canvas.width / 2, y: canvas.height / 2, dx: 4 * (Math.random() < 0.5 ? 1 : -1), dy: 4 * (Math.random() < 0.5 ? 1 : -1) }
+        };
+
+        // Clock function
+        window.onload = function() {
+            function updateClock() {
+                const now = new Date();
+                const hours = now.getHours().toString().padStart(2, '0');
+                const minutes = now.getMinutes().toString().padStart(2, '0');
+                const seconds = now.getSeconds().toString().padStart(2, '0');
+                document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+        };
+
+        function startGame() {
+    const player1Name = document.getElementById('player1Name').value || 'Player 1';
+    const player2Name = document.getElementById('player2Name').value || 'Player 2';
+    document.getElementById('player1Display').textContent = player1Name;
+    document.getElementById('player2Display').textContent = player2Name;
+    document.getElementById('playerForm').style.display = 'none';
+    document.getElementById('pong').style.display = 'block';         // Show canvas
+    document.getElementById('scoreboard').style.display = 'block';   // Show scoreboard
+    gamePaused = false;
+    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    gameLoop();
+}
+
+        function restartGame() {
+            gameState.player1.score = 0;
+            gameState.player2.score = 0;
+            resetBall();
+            gamePaused = false;
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            gameLoop();
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowUp') gameState.player2.up = true;
+            if (event.key === 'ArrowDown') gameState.player2.down = true;
+            if (event.key === 'w') gameState.player1.up = true;
+            if (event.key === 's') gameState.player1.down = true;
+        });
+
+        document.addEventListener('keyup', (event) => {
+            if (event.key === 'ArrowUp') gameState.player2.up = false;
+            if (event.key === 'ArrowDown') gameState.player2.down = false;
+            if (event.key === 'w') gameState.player1.up = false;
+            if (event.key === 's') gameState.player1.down = false;
+        });
+
+        function gameLoop() {
+            if (gamePaused) return;
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            drawCenterLine();
+            drawPaddle(gameState.player1, 0);
+            drawPaddle(gameState.player2, canvas.width - paddleWidth);
+            drawBall();
+            movePaddles();
+            moveBall();
+            updateScoreboard();
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        function drawCenterLine() {
+            context.fillStyle = "#fff";
+            for (let i = 0; i < 10; i++) {
+                context.fillRect(canvas.width / 2 - 2, i * 40, 4, 20);
+            }
+        }
+
+        function drawPaddle(player, x) {
+            context.fillStyle = '#fff';
+            context.fillRect(x, player.y, paddleWidth, paddleHeight);
+        }
+
+        function drawBall() {
+            context.beginPath();
+            context.arc(gameState.ball.x, gameState.ball.y, 10, 0, Math.PI * 2);
+            context.fillStyle = '#fff';
+            context.fill();
+            context.closePath();
+        }
+
+        function movePaddles() {
+            if (gameState.player1.up && gameState.player1.y > 0) gameState.player1.y -= playerSpeed;
+            if (gameState.player1.down && gameState.player1.y < canvas.height - paddleHeight) gameState.player1.y += playerSpeed;
+            if (gameState.player2.up && gameState.player2.y > 0) gameState.player2.y -= playerSpeed;
+            if (gameState.player2.down && gameState.player2.y < canvas.height - paddleHeight) gameState.player2.y += playerSpeed;
+        }
+
+        function moveBall() {
+            gameState.ball.x += gameState.ball.dx;
+            gameState.ball.y += gameState.ball.dy;
+
+            // Ball bouncing off top and bottom walls
+            if (gameState.ball.y <= 0 || gameState.ball.y >= canvas.height) gameState.ball.dy = -gameState.ball.dy;
+
+            // Ball bouncing off paddles
+            if (gameState.ball.x <= paddleWidth) {
+                if (gameState.ball.y > gameState.player1.y && gameState.ball.y < gameState.player1.y + paddleHeight) {
+                    gameState.ball.dx = Math.abs(gameState.ball.dx); // Always positive
+                } else {
+                    gameState.player2.score++;
+                    resetBall();
+                }
+            }
+
+            if (gameState.ball.x >= canvas.width - paddleWidth) {
+                if (gameState.ball.y > gameState.player2.y && gameState.ball.y < gameState.player2.y + paddleHeight) {
+                    gameState.ball.dx = -Math.abs(gameState.ball.dx); // Always negative
+                } else {
+                    gameState.player1.score++;
+                    resetBall();
+                }
+            }
+        }
+
+        function resetBall() {
+            gameState.ball.x = canvas.width / 2;
+            gameState.ball.y = canvas.height / 2;
+            gameState.ball.dx = 4 * (Math.random() < 0.5 ? 1 : -1);
+            gameState.ball.dy = 4 * (Math.random() < 0.5 ? 1 : -1);
+        }
+
+        function updateScoreboard() {
+            document.getElementById('score1').textContent = gameState.player1.score;
+            document.getElementById('score2').textContent = gameState.player2.score;
+        }
+
+        function togglePause() {
+            gamePaused = !gamePaused;
+            if (!gamePaused) {
+                if (animationFrameId) cancelAnimationFrame(animationFrameId);
+                gameLoop();
+            } else {
+                if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            }
+        }
+    </script>
+    <a href='../../../index.html' class="back-link">Back</a>
+</body>
+</html>

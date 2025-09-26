@@ -1,0 +1,68 @@
+/* makes the bidy for html */
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+}
+/* controls how the video looks in the background */
+#background_vid {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    z-index: -1;
+}
+/* Constrolls the main text */
+.content {
+    position: absolute;
+    top: 3%;
+    left: 21%;
+    transform: translate(-50%, -50%);
+   background: linear-gradient(90deg, #82f369 0%, #91cfff 100%);
+color: transparent;
+-webkit-background-clip: text;
+background-clip: text;
+-webkit-text-fill-color: transparent;
+    font-family: Arial, sans-serif;
+    z-index: 2;
+}
+/* controlls navigation system for next page */
+.navigation {
+    position: absolute;
+    top: 2.5%;
+    right: 0.1px;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 2;
+}
+.navigation a {
+    color: whitesmoke;
+    text-decoration: none;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+}
+.navigation :hover {
+    color: rgb(255, 247, 0);
+}
+/* makes the game link */
+.game {
+    position: absolute;
+    top: 2.5%;
+    right: 7.5%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 2;
+}
+.game a {
+    color: whitesmoke;
+    text-decoration: none;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+}
+.game :hover {
+    color: rgb(255, 247, 0);
+}
